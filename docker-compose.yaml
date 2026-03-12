@@ -1,0 +1,35 @@
+services:
+  caddy:
+    image: caddy:latest
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./site:/srv:ro
+    networks:
+      - tornet
+
+  tor:
+    build:
+      context: .
+      dockerfile: Dockerfile.tor
+    volumes:
+      - ./config:/var/lib/tor/hidden_service
+    depends_on:
+      - caddy
+    networks:
+      - tornet
+
+  browser:
+    image: domistyle/tor-browser
+    ports:
+      - "5800:5800"
+    environment:
+      - DISPLAY_WIDTH=1280
+      - DISPLAY_HEIGHT=720
+      - SECURE_CONNECTION=0
+      - WEB_AUTHENTICATION=1
+      - WEB_AUTHENTICATION_USERNAME=admin
+      - WEB_AUTHENTICATION_PASSWORD=admin
+    restart: unless-stopped
+
+networks:
+  tornet:
